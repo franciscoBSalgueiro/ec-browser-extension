@@ -13,3 +13,5 @@ installed.
 https://addons.mozilla.org/en-US/firefox/addon/analyze-in-en-croissant/
 
 https://chromewebstore.google.com/detail/mllbeokflemnjecafneljcdomkgaameb
+
+Thanks to @deluf for inspiring this extension with his contributions to En Croissant and his own [extension](https://github.com/deluf/open-in-en-croissant).
