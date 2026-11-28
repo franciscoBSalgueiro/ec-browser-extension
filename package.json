@@ -1,0 +1,16 @@
+{
+  "name": "en-croissant-browser-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "fflate": "0.8.2"
+  }
+}
