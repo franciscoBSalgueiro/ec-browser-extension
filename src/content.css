@@ -47,6 +47,17 @@ a.ec-analyze--chess[data-en-croissant="analyze"]:hover {
   border-color: #ffffff26;
 }
 
+a.ec-analyze--chess-modal[data-en-croissant="analyze"] {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  margin-left: var(--ec-inset-left, 0px);
+  margin-right: var(--ec-inset-right, 0px);
+}
+
 a.ec-analyze--lichess[data-en-croissant="analyze"] {
   color: var(--c-font, #4d4d4d);
   background: var(--c-bg-box, #e8e6e2);

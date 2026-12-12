@@ -3,7 +3,8 @@
 Open completed Chess.com and Lichess games in the
 [En Croissant](https://encroissant.org) desktop app with one click.
 
-The extension adds an **Analyze in En Croissant** link to the game's controls.
+The extension adds an **Analyze in En Croissant** link to the game's controls and
+to the post-game window on Chess.com, and to the analysis controls on Lichess.
 It supports desktop Chrome/Chromium and Firefox and requires En Croissant to be
 installed.
 
