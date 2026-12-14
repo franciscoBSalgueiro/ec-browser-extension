@@ -65,16 +65,13 @@
 
   const selectors = {
     chess: {
-      root: "#board-layout-main, .board-layout-main, .analysis-layout-main, #board-layout-sidebar, .board-layout-sidebar",
+      root: "#board-layout-main, .board-layout-main, .analysis-layout-main, #board-layout-sidebar, .board-layout-sidebar, .sidebar-component, .board-modal-component",
       complete:
-        ".game-over-modal-content, .game-over-modal, [data-cy='game-over-modal'], .game-over-component, .game-over-header-component",
+        ".board-modal-component .game-over-modal-shell-content, .game-over-modal-shell-container, .game-over-modal-content, .game-over-modal, [data-cy='game-over-modal'], .game-over-component, .game-over-header-component",
       result:
         ".game-controls-component .game-result, .game-controls-component .result-component, #live-game-tab-scroll-container .result-row .game-result",
+      modal: ".board-modal-component .game-over-modal-shell-buttons",
       controls: [
-        ".game-over-modal-content",
-        "[data-cy='game-over-modal']",
-        ".game-over-modal",
-        ".game-over-component",
         ".game-review-buttons-component",
         ".review-buttons-component",
         ".analysis-controls-component",
@@ -87,6 +84,7 @@
       root: ".round__app, main.analyse, .analyse__app",
       result: ".round__app .result, main.analyse .result, .analyse__app .result, .game__meta .result",
       controls: [
+        ".round__app .rcontrols .follow-up",
         ".round__app .rcontrols",
         ".analyse__underboard .analyse__panel",
         ".analyse__underboard",
@@ -127,22 +125,40 @@
     );
   }
 
+  // chess.com also serves games at /game/<id>, without saying whether they
+  // are live or daily: read the type from the game's own links (e.g. the
+  // "Game Review" link /analysis/game/live/<id>), defaulting to live.
+  function typelessChessGameUrl(document, page, id) {
+    const candidates = new Set();
+    for (const anchor of document.querySelectorAll("a[href*='/game/']")) {
+      const candidate = canonicalGameUrl(anchor.getAttribute("href"), page.href);
+      if (candidate?.startsWith("https://www.chess.com/") && candidate.endsWith(`/${id}`)) {
+        candidates.add(candidate);
+      }
+    }
+    return candidates.size === 1
+      ? candidates.values().next().value
+      : `https://www.chess.com/game/live/${id}`;
+  }
+
   function completedChessGameUrl(document, page) {
     const gameUrl = canonicalGameUrl(page.href);
     const analysisRoute = /^\/analysis(?:\/game(?:\/(?:live|daily)\/\d+)?)?\/?$/.test(
       page.pathname,
     );
     const historicalGame =
-      /^\/game\/(?:live|daily)\/\d+(?:\/analysis)?\/?$/.test(page.pathname) &&
+      /^\/game\/(?:(?:live|daily)\/)?\d+(?:\/analysis)?\/?$/.test(page.pathname) &&
       firstVisible(
         document,
-        ".analysis-layout-main, .analysis-controls-component, .review-buttons-component",
+        ".analysis-layout-main, .analysis-controls-component, .review-buttons-component, .game-review-buttons-component",
       );
     const completion =
       firstVisible(document, selectors.chess.complete) ||
       terminalResult(document, selectors.chess.result);
     if (!analysisRoute && !historicalGame && !completion) return null;
     if (gameUrl) return gameUrl;
+    const typeless = page.pathname.match(/^\/game\/([1-9]\d*)\/?$/);
+    if (typeless) return typelessChessGameUrl(document, page, typeless[1]);
     if (!completion || !/^\/(?:play\/(?:online|daily)|live)\/?$/.test(page.pathname)) {
       return null;
     }
@@ -178,12 +194,22 @@
         : completedLichessGameUrl(document, page);
     if (!gameUrl) return null;
 
-    let target = null;
-    for (const selector of config.controls) {
-      target = firstVisible(document, selector);
-      if (target) break;
+    const targets = [];
+    if (config.modal) {
+      for (const element of document.querySelectorAll(config.modal)) {
+        if (visible(element)) targets.push({ element, kind: "modal", insert: "afterFirstChild" });
+      }
     }
-    return target ? { site, gameUrl, target } : null;
+    for (const selector of config.controls) {
+      const element = firstVisible(document, selector);
+      if (element) {
+        const kind =
+          site === "chess" ? "sidebar" : element.matches(".follow-up") ? "lichess-follow-up" : "lichess";
+        targets.push({ element, kind, insert: "append" });
+        break;
+      }
+    }
+    return targets.length ? { site, gameUrl, targets } : null;
   }
 
   globalThis.EnCroissantExtension = Object.freeze({ canonicalGameUrl, deepLink, getContext });
